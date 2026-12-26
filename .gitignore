@@ -1,0 +1,10 @@
+# game files never belong in this repo
+*.bin
+*.elf
+*.self
+*.prx
+*.sprx
+*.pkg
+output/
+
+__pycache__/

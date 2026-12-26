@@ -1,0 +1,48 @@
+# Build string in the program: ++FactoryGame+rel-console-1.1.0-CL-473716
+
+game = "Satisfactory"
+title_id = "PPSA16634"
+version = "1.1.0 (CL-473716)"
+file = "eboot.bin"
+code_sha256 = "d950b24371e5ce900953272fb46e5b4a49cf962f5a6976daba5dd8c681d348be"
+tested = "only in a CPU emulator, not confirmed on a console yet"
+
+
+[[patch]]
+id = "no-disconnect-box"
+name = 'No "Network Disconnected" box'
+info = "The game no longer shows the box in the main menu while the console is offline."
+
+# OnOnlineIntegrationModeChanged: jne -> jmp, always skips the code that queues the box
+[[patch.change]]
+address = 0x447C9F3
+old = "80 bb b9 00 00 00 00  0f 85  5b 05 00 00"
+new = "80 bb b9 00 00 00 00  90 e9  5b 05 00 00"
+
+
+[[patch]]
+id = "no-menu-reauth"
+name = "No re-login in the main menu"
+info = "The main menu stays visible while offline, instead of a login screen that ends in a timeout."
+
+# IsCurrentOnlineIntegrationStateValid returns why the online state is not valid.
+# These three reasons now count as valid. A login that is still pending is left alone.
+# All three stay separate jumps: the code between them loads a register that is needed later.
+
+# connected, but not logged in: jne -> jmp
+[[patch.change]]
+address = 0x434231C
+old = "84 c9 74 33 45 84 ff  75  2e 48 8d 05"
+new = "84 c9 74 33 45 84 ff  eb  2e 48 8d 05"
+
+# logged in, but not connected: je -> jmp
+[[patch.change]]
+address = 0x434235A
+old = "84 c9 75 61 45 84 ff  74  5c 48 8d 05"
+new = "84 c9 75 61 45 84 ff  eb  5c 48 8d 05"
+
+# Epic login is there, but the platform is not connected: je -> jmp
+[[patch.change]]
+address = 0x43423BF
+old = "84 c9 75 18 84 c0  74  14 48 8d 05"
+new = "84 c9 75 18 84 c0  eb  14 48 8d 05"
